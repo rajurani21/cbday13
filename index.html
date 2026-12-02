@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b38">
+<title>Chinni | The Floating Island</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Cinzel:wght@400;500;600;700&display=swap');
+
+:root{
+  --gold:#ffe0a0;
+  --ice:#c5eaff;
+  --pink:#ffc5e5;
+  --violet:#cbb4ff;
+  --text:#fff5ed;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  height:100vh;height:100dvh;overflow:hidden;
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  background:linear-gradient(160deg,#101b38,#263c68 48%,#6d598c);
+}
+#sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.star{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:#fff;box-shadow:0 0 12px #fff;
+  animation:blink 2s infinite alternate;
+}
+@keyframes blink{to{opacity:.2;transform:scale(.4)}}
+.cloud{
+  position:absolute;width:190px;height:65px;
+  background:#ffffff12;border-radius:100px;filter:blur(3px);
+  animation:cloudDrift 24s linear infinite;
+}
+.cloud:before,.cloud:after{
+  content:"";position:absolute;background:inherit;border-radius:50%;
+}
+.cloud:before{width:95px;height:95px;left:30px;bottom:10px}
+.cloud:after{width:120px;height:120px;right:20px;bottom:0}
+@keyframes cloudDrift{from{transform:translateX(-250px)}to{transform:translateX(120vw)}}
+
+.app{
+  height:100dvh;min-height:480px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:12px;position:relative;z-index:2;
+}
+.top{
+  width:min(700px,100%);display:flex;
+  justify-content:space-between;align-items:center;
+  margin-bottom:10px;
+}
+.logo{font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:var(--gold)}
+.count{font-size:11px;color:#e5d8ff;letter-spacing:1px}
+.progress{
+  width:min(700px,100%);height:3px;
+  background:#ffffff20;border-radius:20px;
+  overflow:hidden;margin-bottom:12px;
+}
+.bar{
+  height:100%;width:0;
+  background:linear-gradient(90deg,var(--ice),var(--pink),var(--gold));
+  transition:width .5s;
+}
+.stage{
+  width:min(700px,100%);
+  height:min(690px,calc(100dvh - 100px));
+  position:relative;perspective:1400px;
+}
+.screen{
+  position:absolute;inset:0;display:none;
+  align-items:center;justify-content:center;
+  padding:8px 10px;
+  overflow-y:auto;scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:flex}
+.card{
+  width:100%;max-width:620px;
+  text-align:center;padding:clamp(20px,4vw,40px);
+  border:1px solid #ffffff30;border-radius:26px;
+  background:linear-gradient(145deg,#ffffff18,#ffffff08);
+  box-shadow:0 25px 80px #07112677,inset 0 0 40px #ffffff08;
+  backdrop-filter:blur(17px);
+  position:relative;
+}
+.card:after{
+  content:"";position:absolute;inset:8px;
+  border:1px solid #ffffff15;border-radius:19px;
+  pointer-events:none;
+}
+.eyebrow{
+  font-family:'Cinzel',serif;font-size:10px;
+  letter-spacing:3px;color:var(--gold);margin-bottom:15px;
+}
+h1,h2{font-family:'Cinzel',serif;line-height:1.4}
+h1{font-size:clamp(28px,6vw,46px)}
+h2{font-size:clamp(22px,4.6vw,33px)}
+.gold{color:var(--gold)}
+p{font-size:14px;color:#e7e1f5;line-height:1.8;margin-top:12px}
+.btn{
+  border:1px solid #fff0c0;
+  background:linear-gradient(110deg,#ffe0a0,#fff3d5);
+  color:#30223b;border-radius:40px;
+  padding:12px 24px;margin:18px 5px 0;
+  font-size:12px;font-weight:700;letter-spacing:1px;
+  cursor:pointer;transition:.3s;
+  box-shadow:0 8px 25px #ffe0a022;
+}
+.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 35px #ffe0a055}
+.btn.alt{background:#ffffff0c;color:white;border-color:#ffffff45;box-shadow:none}
+
+.island-scene{
+  width:210px;height:175px;margin:0 auto 15px;
+  position:relative;animation:islandFloat 4s ease-in-out infinite;
+}
+.island-top{
+  position:absolute;top:22px;left:24px;width:162px;height:92px;
+  background:linear-gradient(150deg,#8dd6a8,#427d83);
+  border-radius:50% 50% 38% 38%;
+  transform:rotate(-4deg);
+  box-shadow:inset 0 -14px 20px #244a60;
+}
+.island-rock{
+  position:absolute;top:94px;left:48px;width:116px;height:67px;
+  background:linear-gradient(135deg,#8175a9,#383e68);
+  clip-path:polygon(0 0,100% 0,65% 100%,38% 83%);
+}
+.waterfall{
+  position:absolute;top:90px;left:75px;width:10px;height:65px;
+  background:linear-gradient(#a8f3ff,#ffffff20);
+  filter:drop-shadow(0 0 8px #a8f3ff);
+  border-radius:10px;
+}
+.waterfall.two{left:130px;height:53px;top:91px;width:7px}
+.tree{
+  position:absolute;top:0;left:70px;font-size:40px;
+  filter:drop-shadow(0 5px 5px #173d36);
+}
+.tree.two{left:130px;top:15px;font-size:30px}
+.house{position:absolute;top:27px;left:100px;font-size:30px}
+@keyframes islandFloat{50%{transform:translateY(-12px) rotateY(7deg)}}
+
+.moon{
+  width:115px;height:115px;border-radius:50%;
+  margin:0 auto 20px;
+  background:radial-gradient(circle at 35% 30%,#fff8d7,#e5b9a4 65%,#a87c9e);
+  box-shadow:0 0 35px #ffe0a066,0 0 90px #ffe0a022;
+  position:relative;
+}
+.moon:after{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(120deg,transparent 30%,#fff8 50%,transparent 70%);
+  animation:moonShine 4s infinite;
+}
+@keyframes moonShine{50%{transform:translateX(15px);opacity:.4}}
+
+.quote{
+  border:1px solid #ffffff32;border-radius:20px;
+  padding:25px 18px;background:#ffffff0b;
+  min-height:150px;display:flex;align-items:center;
+  justify-content:center;flex-direction:column;
+}
+.quote-symbol{font:55px 'Playfair Display',serif;color:var(--gold);line-height:1}
+.quote-text{
+  font:italic clamp(17px,3.5vw,23px)/1.7 'Playfair Display',serif;
+  color:#fff2e9;
+}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.dot{width:7px;height:7px;border-radius:50%;background:#ffffff40}
+.dot.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+
+.orbit{
+  width:160px;height:160px;border:1px solid #ffffff55;
+  border-radius:50%;margin:20px auto;position:relative;
+  animation:spin 20s linear infinite;
+}
+.orbit span{
+  position:absolute;width:42px;height:42px;
+  border-radius:50%;display:grid;place-items:center;
+  font-size:22px;background:#ffffff20;
+  border:1px solid #ffffff50;
+}
+.orbit span:nth-child(1){top:-18px;left:58px}
+.orbit span:nth-child(2){right:-18px;top:58px}
+.orbit span:nth-child(3){bottom:-18px;left:58px}
+.orbit span:nth-child(4){left:-18px;top:58px}
+.orbit-center{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font:11px 'Cinzel',serif;letter-spacing:2px;color:var(--gold);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.question{font:20px/1.5 'Playfair Display',serif;margin:15px 0;color:#fff2e9}
+.answers{display:grid;gap:9px}
+.answer{
+  text-align:left;padding:13px 15px;border-radius:13px;
+  color:#f4edf8;background:#ffffff0b;
+  border:1px solid #ffffff35;cursor:pointer;
+  font-size:13px;transition:.2s;
+}
+.answer:hover{transform:translateX(4px);border-color:var(--gold)}
+.answer.correct{background:#347f6255;border-color:#91e5b6}
+.answer.wrong{background:#a3476455;border-color:#ffabc3}
+.answer:disabled{cursor:default}
+.feedback{min-height:23px;margin-top:12px;color:var(--gold);font-size:12px}
+.qprogress{font-size:11px;color:#d7c9ed;margin-top:8px}
+
+.letter{
+  padding:22px;text-align:left;
+  border-radius:17px;border:1px solid #ffffff35;
+  background:#ffffff0b;
+}
+.letter p{margin:0 0 12px}
+.signature{font:18px 'Playfair Display',serif;color:var(--gold)}
+
+.lantern{
+  font-size:65px;margin:10px auto;
+  animation:lanternFloat 3s ease-in-out infinite;
+  filter:drop-shadow(0 0 18px #ffd78b);
+}
+@keyframes lanternFloat{50%{transform:translateY(-15px) rotate(5deg)}}
+.gift{
+  width:120px;height:95px;margin:18px auto;
+  position:relative;cursor:pointer;
+}
+.gift-body{
+  position:absolute;bottom:0;width:120px;height:72px;
+  border-radius:9px;background:linear-gradient(120deg,#9b548e,#e69ac8,#89508e);
+  box-shadow:0 12px 25px #0004;
+}
+.gift-lid{
+  position:absolute;top:10px;left:-7px;width:134px;height:28px;
+  background:linear-gradient(90deg,#ffe1a1,#fff1cb,#e0b86d);
+  border-radius:7px;z-index:2;transition:transform .7s;
+  transform-origin:left bottom;
+}
+.gift-ribbon{
+  position:absolute;left:52px;bottom:0;width:16px;height:72px;
+  background:#ffe1a1;z-index:1;
+}
+.gift.open .gift-lid{transform:rotate(-30deg) translateY(-22px)}
+.gift-result{
+  opacity:0;transform:translateY(10px);
+  transition:.6s;color:var(--gold);
+  font:italic 20px/1.6 'Playfair Display',serif;
+}
+.gift-result.show{opacity:1;transform:translateY(0)}
+
+.countdown{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:8px;margin:22px 0;
+}
+.time{
+  border:1px solid #ffffff38;border-radius:14px;
+  padding:14px 3px;background:#ffffff0b;
+}
+.time strong{display:block;font:clamp(20px,5vw,30px) 'Cinzel',serif;color:var(--gold)}
+.time small{font-size:9px;letter-spacing:1px;color:#ded3ef}
+
+.final-icon{font-size:60px;margin:15px;animation:islandFloat 3s infinite}
+
+.navigation{
+  width:min(700px,100%);display:flex;
+  justify-content:space-between;align-items:center;margin-top:10px;
+}
+.navbtn{
+  padding:10px 17px;border-radius:30px;
+  background:#ffffff0c;color:white;
+  border:1px solid #ffffff40;cursor:pointer;font-size:12px;
+}
+.navbtn:disabled{opacity:.25;cursor:not-allowed}
+.navhint{font-size:9px;letter-spacing:1px;color:#d4c6e7}
+
+.screen.in{
+  display:flex;
+  animation:skyZoom .75s cubic-bezier(.2,.8,.2,1) both;
+}
+.screen.out{
+  display:flex;
+  animation:skyDrop .32s ease-in both;
+}
+@keyframes skyZoom{
+  from{opacity:0;transform:translateY(70px) rotateX(-15deg) scale(.85);filter:blur(8px)}
+  to{opacity:1;transform:translateY(0) rotateX(0) scale(1);filter:blur(0)}
+}
+@keyframes skyDrop{
+  to{opacity:0;transform:translateY(-55px) rotateX(12deg) scale(.92);filter:blur(5px)}
+}
+
+.particle{
+  position:fixed;z-index:10;pointer-events:none;
+  width:8px;height:12px;top:-20px;
+  animation:rain 3.5s linear forwards;
+}
+@keyframes rain{
+  to{transform:translate(var(--drift),110vh) rotate(800deg);opacity:0}
+}
+
+@media(max-width:520px){
+  .app{padding:9px}
+  .stage{height:calc(100dvh - 90px)}
+  .card{padding:22px 16px}
+  .island-scene{transform:scale(.88);margin-top:-5px;margin-bottom:0}
+  .orbit{width:135px;height:135px}
+  .orbit span:nth-child(1){left:46px}
+  .orbit span:nth-child(3){left:46px}
+  .orbit span:nth-child(2){top:46px}
+  .orbit span:nth-child(4){top:46px}
+  .navbtn{padding:9px 12px}
+}
+@media(max-height:650px){
+  .app{padding:6px}
+  .stage{height:calc(100dvh - 82px)}
+  .card{padding:15px}
+  .island-scene{transform:scale(.75);height:135px;margin-bottom:-10px}
+  .moon{width:80px;height:80px;margin-bottom:10px}
+  p{margin-top:7px;line-height:1.5}
+  .btn{margin-top:10px;padding:10px 18px}
+  .orbit{width:120px;height:120px;margin:12px auto}
+}
+</style>
+</head>
+
+<body>
+<div id="sky"></div>
+
+<div class="app">
+  <div class="top">
+    <div class="logo">✦ THE SKY KINGDOM ✦</div>
+    <div class="count" id="count">01 / 07</div>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+
+  <main class="stage">
+
+    <!-- 1 WELCOME -->
+    <section class="screen active">
+      <div class="card">
+        <div class="eyebrow">A PLACE ABOVE THE CLOUDS</div>
+        <div class="island-scene">
+          <div class="island-top"></div>
+          <div class="island-rock"></div>
+          <div class="waterfall"></div>
+          <div class="waterfall two"></div>
+          <div class="tree">🌳</div>
+          <div class="tree two">🌲</div>
+          <div class="house">🏡</div>
+        </div>
+        <h1>Chinni’s<br><span class="gold">Floating Island</span></h1>
+        <p>Far above the clouds, there is a little magical place made to bring a smile to your face. Today, it belongs to you.</p>
+        <button class="btn" onclick="next()">LET'S EXPLORE ✨</button>
+      </div>
+    </section>
+
+    <!-- 2 SKY -->
+    <section class="screen">
+      <div class="card">
+        <div class="eyebrow">A SKY FULL OF POSSIBILITIES</div>
+        <div class="moon"></div>
+        <h2>Your dreams deserve<br><span class="gold">a big sky.</span></h2>
+        <p>Never make your dreams smaller just because the journey looks difficult. Take your time, learn along the way and keep moving towards the life you want.</p>
+        <p>There is so much waiting for you beyond the clouds. ♡</p>
+      </div>
+    </section>
+
+    <!-- 3 QUOTES -->
+    <section class="screen">
+      <div class="card">
+        <div class="eyebrow">LITTLE NOTES FROM THE CLOUDS</div>
+        <h2>Three wishes <span class="gold">for you</span></h2>
+        <div class="quote">
+          <div class="quote-symbol">“</div>
+          <div class="quote-text" id="quoteText"></div>
+        </div>
+        <div class="dots" id="dots"></div>
+        <button class="btn alt" onclick="changeQuote()">ANOTHER LITTLE NOTE ✧</button>
+      </div>
+    </section>
+
+    <!-- 4 QUIZ -->
+    <section class="screen">
+      <div class="card">
+        <div class="eyebrow">THE FRIENDSHIP SKY TEST</div>
+        <h2>A tiny challenge <span class="gold">for you</span></h2>
+        <div class="orbit">
+          <span>🌈</span><span>🦋</span><span>⭐</span><span>💜</span>
+          <div class="orbit-center">CHINNI</div>
+        </div>
+        <div class="question" id="question"></div>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="qprogress" id="qprogress"></div>
+      </div>
+    </section>
+
+    <!-- 5 LETTER -->
+    <section class="screen">
+      <div class="card">
+        <div class="eyebrow">A LITTLE MESSAGE IN THE SKY</div>
+        <div style="font-size:48px;margin-bottom:12px">🕊️</div>
+        <h2>Always remember <span class="gold">this</span></h2>
+        <div class="letter">
+          <p>Chinni, I wish you a life where you feel confident about your choices and proud of how far you have come.</p>
+          <p>Don't compare your journey with anyone else's. You have your own pace, your own strengths and your own beautiful future to create.</p>
+          <p>Whenever something is troubling you, talk openly. You don't have to pretend to be okay all the time. I will always make time to listen.</p>
+          <p>Keep smiling, take care of your health, eat on time and never forget to enjoy the little moments.</p>
+          <p class="signature">Your Best Friend, Nani ♡</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 GIFT -->
+    <section class="screen">
+      <div class="card">
+        <div class="eyebrow">A LANTERN OF GOOD WISHES</div>
+        <div class="lantern">🏮</div>
+        <h2>Make a little <span class="gold">wish</span></h2>
+        <p>Tap the gift below. A little wish is waiting to float into your world.</p>
+        <div class="gift" id="gift" onclick="openGift()">
+          <div class="gift-lid"></div>
+          <div class="gift-body"></div>
+          <div class="gift-ribbon"></div>
+        </div>
+        <div class="gift-result" id="giftResult">
+          May every new sunrise bring you fresh hope, every challenge teach you something valuable, and every day give you a reason to smile. ♡
+        </div>
+        <button class="btn alt" onclick="openGift()">REVEAL MY WISH ✨</button>
+      </div>
+    </section>
+
+    <!-- 7 BIRTHDAY -->
+    <section class="screen">
+      <div class="card">
+        <div class="eyebrow">THE SKY IS CELEBRATING YOU</div>
+        <div class="final-icon">🎂</div>
+        <h2>Counting down to<br><span class="gold">26 December 2026</span></h2>
+        <p>Your special day is getting closer, Chinni!</p>
+        <div class="countdown">
+          <div class="time"><strong id="days">00</strong><small>DAYS</small></div>
+          <div class="time"><strong id="hours">00</strong><small>HOURS</small></div>
+          <div class="time"><strong id="minutes">00</strong><small>MINUTES</small></div>
+          <div class="time"><strong id="seconds">00</strong><small>SECONDS</small></div>
+        </div>
+        <h2 class="gold">Advance Happy Birthday, Chinni! ♡</h2>
+        <p>May your future be brighter than the stars above this island. Keep believing in yourself and keep shining in your own way.</p>
+        <p class="gold">Your Best Friend, Nani ♡</p>
+        <button class="btn" onclick="celebrate()">LIGHT UP THE SKY ✨</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="navigation">
+    <button class="navbtn" id="back" onclick="previous()" disabled>← BACK</button>
+    <span class="navhint">MADE WITH FRIENDSHIP ♡</span>
+    <button class="navbtn" id="forward" onclick="next()">NEXT →</button>
+  </div>
+</div>
+
+<script>
+/* SKY DETAILS */
+const sky=document.getElementById('sky');
+for(let i=0;i<85;i++){
+  const s=document.createElement('i');
+  s.className='star';
+  s.style.left=Math.random()*100+'%';
+  s.style.top=Math.random()*100+'%';
+  s.style.animationDelay=Math.random()*3+'s';
+  sky.appendChild(s);
+}
+for(let i=0;i<5;i++){
+  const c=document.createElement('div');
+  c.className='cloud';
+  c.style.top=(12+i*18)+'%';
+  c.style.animationDelay=(-i*5)+'s';
+  c.style.animationDuration=(22+i*4)+'s';
+  sky.appendChild(c);
+}
+
+/* SCREEN NAVIGATION */
+const screens=[...document.querySelectorAll('.screen')];
+let page=0, busy=false;
+
+function updateNav(){
+  document.getElementById('count').textContent=
+    String(page+1).padStart(2,'0')+' / '+String(screens.length).padStart(2,'0');
+  document.getElementById('bar').style.width=
+    ((page+1)/screens.length*100)+'%';
+  document.getElementById('back').disabled=page===0;
+  document.getElementById('forward').disabled=page===screens.length-1;
+  document.getElementById('forward').textContent=
+    page===screens.length-1?'FINISHED':'NEXT →';
+}
+function goTo(n){
+  if(busy||n<0||n>=screens.length||n===page)return;
+  busy=true;
+  const old=screens[page],nextScreen=screens[n];
+  old.classList.remove('active');
+  old.classList.add('out');
+  setTimeout(()=>{
+    old.classList.remove('out');
+    old.style.display='none';
+    nextScreen.style.display='flex';
+    nextScreen.classList.add('active','in');
+    page=n;
+    updateNav();
+    setTimeout(()=>{
+      nextScreen.classList.remove('in');
+      busy=false;
+    },760);
+  },320);
+}
+function next(){goTo(page+1)}
+function previous(){goTo(page-1)}
+updateNav();
+
+/* QUOTES */
+const quotes=[
+  "I hope you never stop discovering new things that make you feel excited about life.",
+  "You deserve friendships where you can be yourself, speak freely and feel appreciated without pretending.",
+  "May you have the patience to grow, the courage to begin again and the wisdom to enjoy how far you have come."
+];
+let quoteIndex=0;
+function renderQuote(){
+  document.getElementById('quoteText').textContent=quotes[quoteIndex];
+  document.getElementById('dots').innerHTML=
+    quotes.map((_,i)=>`<span class="dot ${i===quoteIndex?'on':''}"></span>`).join('');
+}
+function changeQuote(){
+  quoteIndex=(quoteIndex+1)%quotes.length;
+  renderQuote();
+}
+renderQuote();
+
+/* QUIZ */
+const quiz=[
+  {
+    q:"If you have a new opportunity but feel unsure about it, what would I encourage you to do?",
+    a:["Reject it immediately","Understand it carefully and decide with confidence","Choose only what others choose"],
+    correct:1
+  },
+  {
+    q:"What would I want you to do when you feel you are not progressing quickly enough?",
+    a:["Compare yourself with everyone","Give up on your plans","Notice how much you have learned and keep going"],
+    correct:2
+  },
+  {
+    q:"If you are upset with me about something, what would I prefer?",
+    a:["Tell me honestly so we can understand each other","Stay silent forever","Expect me to guess what happened"],
+    correct:0
+  }
+];
+let qi=0,answered=false;
+function renderQuiz(){
+  answered=false;
+  const q=quiz[qi];
+  document.getElementById('question').textContent=q.q;
+  document.getElementById('feedback').textContent='';
+  document.getElementById('qprogress').textContent=`QUESTION ${qi+1} OF ${quiz.length}`;
+  const area=document.getElementById('answers');
+  area.innerHTML='';
+  q.a.forEach((answer,i)=>{
+    const b=document.createElement('button');
+    b.className='answer';
+    b.textContent=answer;
+    b.addEventListener('click',()=>answerQuiz(i));
+    area.appendChild(b);
+  });
+}
+function answerQuiz(choice){
+  if(answered)return;
+  answered=true;
+  const q=quiz[qi];
+  [...document.querySelectorAll('.answer')].forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.correct)b.classList.add('correct');
+    if(i===choice&&i!==q.correct)b.classList.add('wrong');
+  });
+  document.getElementById('feedback').textContent=
+    choice===q.correct?"That's a lovely choice! ♡":"Remember, your own thoughts and honest words matter. ♡";
+  setTimeout(()=>{
+    if(qi<quiz.length-1){
+      qi++;
+      renderQuiz();
+    }else{
+      document.getElementById('question').textContent="You completed the friendship challenge!";
+      document.getElementById('answers').innerHTML=
+        '<div class="answer correct">Three little questions, one big smile! ✨</div>';
+      document.getElementById('feedback').textContent="Keep being wonderfully you, Chinni.";
+      document.getElementById('qprogress').textContent="CHALLENGE COMPLETED";
+    }
+  },1250);
+}
+renderQuiz();
+
+/* GIFT */
+let giftOpened=false;
+function openGift(){
+  if(giftOpened)return;
+  giftOpened=true;
+  document.getElementById('gift').classList.add('open');
+  document.getElementById('giftResult').classList.add('show');
+  confetti(35);
+}
+
+/* COUNTDOWN TO INDIA MIDNIGHT */
+function updateCountdown(){
+  const target=new Date('2026-12-26T00:00:00+05:30').getTime();
+  let diff=Math.max(0,target-Date.now());
+  const d=Math.floor(diff/86400000);diff%=86400000;
+  const h=Math.floor(diff/3600000);diff%=3600000;
+  const m=Math.floor(diff/60000);
+  const s=Math.floor((diff%60000)/1000);
+  document.getElementById('days').textContent=String(d).padStart(2,'0');
+  document.getElementById('hours').textContent=String(h).padStart(2,'0');
+  document.getElementById('minutes').textContent=String(m).padStart(2,'0');
+  document.getElementById('seconds').textContent=String(s).padStart(2,'0');
+}
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+/* CELEBRATION */
+function confetti(amount){
+  const colors=['#ffe0a0','#c5eaff','#ffc5e5','#cbb4ff','#ffffff'];
+  for(let i=0;i<amount;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.left=Math.random()*100+'%';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.setProperty('--drift',(Math.random()*300-150)+'px');
+    p.style.animationDuration=(2+Math.random()*2)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),4500);
+  }
+}
+function celebrate(){
+  confetti(110);
+  const card=screens[6].querySelector('.card');
+  card.animate(
+    [{transform:'scale(1)'},{transform:'scale(1.035)'},{transform:'scale(1)'}],
+    {duration:850,easing:'ease-in-out'}
+  );
+}
+</script>
+</body>
+</html>
